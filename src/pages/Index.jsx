@@ -12,7 +12,7 @@ const stats = [
 export default function HomePage() {
     const topArticles = mockArticles.filter(a => a.importance === "haute").slice(0, 3);
     return (<AppLayout>
-      <div className="max-w-6xl mx-auto space-y-8">
+      <div className="w-full space-y-8">
         {/* Hero */}
         <div className="gradient-hero rounded-xl p-8 text-primary-foreground">
           <h1 className="text-3xl md:text-4xl font-heading font-bold mb-2">SportVeille</h1>

@@ -11,7 +11,7 @@ const statCards = [
 ];
 export default function DashboardPage() {
     return (<AppLayout>
-      <div className="max-w-6xl mx-auto space-y-6">
+      <div className="w-full space-y-6">
         <h1 className="text-2xl font-heading font-bold">Tableau de bord</h1>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

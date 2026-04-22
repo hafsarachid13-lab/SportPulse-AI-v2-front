@@ -4,7 +4,7 @@ import { Globe, Rss, Code, CheckCircle2, XCircle } from "lucide-react";
 const typeIcon = { rss: Rss, api: Code, scraping: Globe };
 export default function AdminSourcesPage() {
     return (<AppLayout>
-      <div className="max-w-5xl mx-auto space-y-6">
+      <div className="w-full space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-heading font-bold">Gestion des sources</h1>
           <button className="gradient-accent text-accent-foreground px-4 py-2 rounded-lg text-sm font-semibold hover:opacity-90 transition-opacity">

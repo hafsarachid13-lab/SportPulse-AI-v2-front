@@ -3,7 +3,7 @@ import { mockSchedules } from "@/data/mockData";
 import { Clock, Pause } from "lucide-react";
 export default function AdminSchedulerPage() {
     return (<AppLayout>
-      <div className="max-w-5xl mx-auto space-y-6">
+      <div className="w-full space-y-6">
         <h1 className="text-2xl font-heading font-bold">Planification des collectes</h1>
 
         <div className="grid gap-4">

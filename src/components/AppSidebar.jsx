@@ -2,37 +2,46 @@ import { Home, LogIn, UserPlus, LayoutDashboard, Newspaper, Archive, Search, Use
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarHeader, useSidebar, } from "@/components/ui/sidebar";
+import { useAuth } from "@/contexts/AuthContext";
 const mainNav = [
-    { title: "Accueil", url: "/", icon: Home },
-    { title: "Tableau de bord", url: "/dashboard", icon: LayoutDashboard },
-    { title: "Revue de presse", url: "/revue", icon: Newspaper },
-    { title: "Archives", url: "/archives", icon: Archive },
-    { title: "Recherche", url: "/search", icon: Search },
-    { title: "Statistiques", url: "/stats", icon: BarChart3 },
+  { title: "Accueil", url: "/", icon: Home, roles: ["admin", "journaliste"] },
+  { title: "Tableau de bord", url: "/dashboard", icon: LayoutDashboard, roles: ["admin", "journaliste"] },
+  { title: "Revue de presse", url: "/revue", icon: Newspaper, roles: ["admin", "journaliste"] },
+  { title: "Archives", url: "/archives", icon: Archive, roles: ["admin", "journaliste"] },
+  { title: "Recherche", url: "/search", icon: Search, roles: ["admin", "journaliste"] },
+  { title: "Statistiques", url: "/stats", icon: BarChart3, roles: ["admin"] },
 ];
 const adminNav = [
-    { title: "Sources", url: "/admin/sources", icon: Database },
-    { title: "Utilisateurs", url: "/admin/users", icon: Users },
-    { title: "Planification", url: "/admin/scheduler", icon: Clock },
-    { title: "Logs système", url: "/admin/logs", icon: FileText },
+  { title: "Sources", url: "/admin/sources", icon: Database, roles: ["admin"] },
+  { title: "Utilisateurs", url: "/admin/users", icon: Users, roles: ["admin"] },
+  { title: "Planification", url: "/admin/scheduler", icon: Clock, roles: ["admin"] },
+  { title: "Logs système", url: "/admin/logs", icon: FileText, roles: ["admin"] },
 ];
 const userNav = [
-    { title: "Profil", url: "/profile", icon: UserCircle },
-    { title: "Connexion", url: "/login", icon: LogIn },
-    { title: "Inscription", url: "/register", icon: UserPlus },
+  { title: "Profil", url: "/profile", icon: UserCircle, roles: ["admin", "journaliste"] },
 ];
 export function AppSidebar() {
     const { state } = useSidebar();
     const collapsed = state === "collapsed";
     const location = useLocation();
+    const { user } = useAuth();
     const isActive = (path) => location.pathname === path;
-    const renderGroup = (label, items) => (<SidebarGroup>
-      {!collapsed && <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest font-body">{label}</SidebarGroupLabel>}
+    const currentRole = user?.role ?? "journaliste";
+    const filterByRole = (items) => items.filter((item) => !item.roles || item.roles.includes(currentRole));
+    const renderGroup = (label, items) => {
+      const visibleItems = filterByRole(items);
+
+      if (visibleItems.length === 0) {
+        return null;
+      }
+
+      return (<SidebarGroup>
+      {!collapsed && <SidebarGroupLabel className="px-3 text-[10px] uppercase tracking-[0.24em] text-white/40 font-semibold">{label}</SidebarGroupLabel>}
       <SidebarGroupContent>
-        <SidebarMenu>
-          {items.map((item) => (<SidebarMenuItem key={item.url}>
+        <SidebarMenu className="gap-2">
+          {visibleItems.map((item) => (<SidebarMenuItem key={item.url}>
               <SidebarMenuButton asChild>
-                <NavLink to={item.url} end={item.url === "/"} className="flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent transition-colors" activeClassName="bg-sidebar-accent text-sidebar-primary font-semibold">
+                <NavLink to={item.url} end={item.url === "/"} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white" activeClassName="bg-white/10 text-[#ff7a1a] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
                   <item.icon className="w-4 h-4 shrink-0"/>
                   {!collapsed && <span>{item.title}</span>}
                 </NavLink>
@@ -41,21 +50,22 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>);
-    return (<Sidebar collapsible="icon">
+    };
+    return (<Sidebar collapsible="icon" className="border-r border-white/10 bg-[#0b1730] text-white">
       <SidebarHeader className="px-4 py-5">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg gradient-accent flex items-center justify-center">
-            <Zap className="w-4 h-4 text-accent-foreground"/>
+        <div className="flex items-center gap-3 rounded-2xl px-2 py-1.5">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#ff6a1b] text-white shadow-[0_8px_24px_rgba(255,106,27,0.35)]">
+            <Zap className="h-5 w-5"/>
           </div>
-          {!collapsed && (<div>
-              <h1 className="font-heading text-sm font-bold text-sidebar-foreground">SportVeille</h1>
-              <p className="text-[10px] text-sidebar-foreground/50 font-body">Agent IA — ISIC</p>
+          {!collapsed && (<div className="leading-tight">
+              <h1 className="text-[18px] font-bold text-white">SportVeille</h1>
+              <p className="text-[12px] text-white/40">{currentRole === "admin" ? "Admin" : "Journaliste"}</p>
             </div>)}
         </div>
       </SidebarHeader>
-      <SidebarContent className="px-2">
+      <SidebarContent className="px-3 pb-5">
         {renderGroup("Navigation", mainNav)}
-        {renderGroup("Administration", adminNav)}
+        {currentRole === "admin" && renderGroup("Administration", adminNav)}
         {renderGroup("Compte", userNav)}
       </SidebarContent>
     </Sidebar>);

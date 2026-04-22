@@ -21,7 +21,7 @@ export default function RevuePage() {
         return true;
     });
     return (<AppLayout>
-      <div className="max-w-4xl mx-auto space-y-8">
+      <div className="w-full space-y-8">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <h1 className="text-2xl font-heading font-bold mb-1">Revue de presse du jour</h1>

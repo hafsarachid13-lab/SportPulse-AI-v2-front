@@ -11,7 +11,7 @@ export default function SearchPage() {
             a.tags.some(t => t.toLowerCase().includes(query.toLowerCase())))
         : [];
     return (<AppLayout>
-      <div className="max-w-4xl mx-auto space-y-6">
+      <div className="w-full space-y-6">
         <h1 className="text-2xl font-heading font-bold">Recherche</h1>
 
         <div className="relative">

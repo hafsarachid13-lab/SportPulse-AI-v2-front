@@ -14,7 +14,7 @@ const importanceCounts = mockArticles.reduce((acc, a) => {
 const impData = Object.entries(importanceCounts).map(([name, value]) => ({ name, value }));
 export default function StatsPage() {
     return (<AppLayout>
-      <div className="max-w-6xl mx-auto space-y-6">
+      <div className="w-full space-y-6">
         <h1 className="text-2xl font-heading font-bold">Statistiques</h1>
 
         <div className="grid lg:grid-cols-2 gap-6">
