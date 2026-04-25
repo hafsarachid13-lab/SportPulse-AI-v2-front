@@ -1,8 +1,17 @@
 import { AppLayout } from "@/components/AppLayout";
-import { mockSources } from "@/data/mockData";
-import { Globe, Rss, Code, CheckCircle2, XCircle } from "lucide-react";
+import { Globe, Rss, Code, CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import apiClient from "@/lib/apiClient";
 const typeIcon = { rss: Rss, api: Code, scraping: Globe };
 export default function AdminSourcesPage() {
+  const { data: sources = [], isLoading } = useQuery({
+    queryKey: ['sources'],
+    queryFn: async () => {
+      const { data } = await apiClient.get('/sources');
+      return Array.isArray(data) ? data : (data.sources || data.items || []);
+    }
+  });
+  
     return (<AppLayout>
       <div className="w-full space-y-6">
         <div className="flex items-center justify-between">
@@ -25,19 +34,49 @@ export default function AdminSourcesPage() {
               </tr>
             </thead>
             <tbody>
-              {mockSources.map(s => {
-            const Icon = typeIcon[s.type];
-            return (<tr key={s.id} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
-                    <td className="px-4 py-3 font-medium">{s.name}</td>
-                    <td className="px-4 py-3"><span className="flex items-center gap-1.5"><Icon className="w-3.5 h-3.5 text-muted-foreground"/>{s.type.toUpperCase()}</span></td>
-                    <td className="px-4 py-3">{s.sport}</td>
-                    <td className="px-4 py-3">
-                      {s.active ? (<span className="flex items-center gap-1 text-importance-low"><CheckCircle2 className="w-3.5 h-3.5"/>Actif</span>) : (<span className="flex items-center gap-1 text-importance-high"><XCircle className="w-3.5 h-3.5"/>Inactif</span>)}
-                    </td>
-                    <td className="px-4 py-3 text-right">{s.articlesCount}</td>
-                    <td className="px-4 py-3 text-right text-muted-foreground">{s.lastCollect}</td>
-                  </tr>);
-        })}
+              {isLoading ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">
+                    <div className="flex items-center justify-center gap-2">
+                       <Loader2 className="w-4 h-4 animate-spin" />
+                       Chargement des sources...
+                    </div>
+                  </td>
+                </tr>
+              ) : sources.length > 0 ? (
+                sources.map(s => {
+                  const Icon = typeIcon[s.type?.toLowerCase()] || Globe;
+                  return (
+                    <tr key={s.id} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
+                      <td className="px-4 py-3 font-medium">{s.name}</td>
+                      <td className="px-4 py-3">
+                        <span className="flex items-center gap-1.5">
+                          <Icon className="w-3.5 h-3.5 text-muted-foreground"/>
+                          {(s.type || "SCRAPING").toUpperCase()}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">{s.sport || s.sport_category || "N/A"}</td>
+                      <td className="px-4 py-3">
+                        {s.active ? (
+                          <span className="flex items-center gap-1 text-importance-low">
+                            <CheckCircle2 className="w-3.5 h-3.5"/>Actif
+                          </span>
+                        ) : (
+                          <span className="flex items-center gap-1 text-importance-high">
+                            <XCircle className="w-3.5 h-3.5"/>Inactif
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-right">{s.articlesCount ?? s.articles_count ?? 0}</td>
+                      <td className="px-4 py-3 text-right text-muted-foreground">{s.lastCollect ?? s.last_collected_at ?? "Jamais"}</td>
+                    </tr>
+                  );
+                })
+              ) : (
+                <tr>
+                  <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">Aucune source configurée.</td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

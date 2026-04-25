@@ -13,6 +13,7 @@ export function SportBadge({ sport }) {
         Athlétisme: "bg-sport-athletics/15 text-sport-athletics",
         Natation: "bg-sport-athletics/15 text-sport-athletics",
         Cyclisme: "bg-sport-football/15 text-sport-football",
+        
     };
     return (<span className={cn("inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold", colorMap[sport] || "bg-muted text-muted-foreground")}>
       {sport}

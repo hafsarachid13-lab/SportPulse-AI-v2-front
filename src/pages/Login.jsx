@@ -93,42 +93,7 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <div className="mt-6 space-y-3 border-t border-border pt-5">
-            <div>
-              <p className="text-sm font-semibold mb-1.5">Comptes demo</p>
-              <p className="text-xs text-muted-foreground">Utilisez ces accès pour ouvrir directement le front admin ou journaliste.</p>
-            </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={() => handleDemoLogin("admin")}
-                disabled={loading}
-                className="rounded-lg border border-border bg-muted/30 p-3 text-left hover:bg-muted/60 transition-colors disabled:opacity-60"
-              >
-                <div className="flex items-center gap-2 mb-2">
-                  <Shield className="w-4 h-4 text-accent" />
-                  <span className="text-sm font-semibold">Admin demo</span>
-                </div>
-                <p className="text-xs text-muted-foreground">admin.demo@sporty-feed.local</p>
-                <p className="text-xs text-muted-foreground">Admin123!</p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleDemoLogin("journaliste")}
-                disabled={loading}
-                className="rounded-lg border border-border bg-muted/30 p-3 text-left hover:bg-muted/60 transition-colors disabled:opacity-60"
-              >
-                <div className="flex items-center gap-2 mb-2">
-                  <PenTool className="w-4 h-4 text-sport-athletics" />
-                  <span className="text-sm font-semibold">Journaliste demo</span>
-                </div>
-                <p className="text-xs text-muted-foreground">journaliste.demo@sporty-feed.local</p>
-                <p className="text-xs text-muted-foreground">Journaliste123!</p>
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     </div>);

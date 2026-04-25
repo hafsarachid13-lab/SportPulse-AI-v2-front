@@ -1,7 +1,7 @@
 import { AppLayout } from "@/components/AppLayout";
-import { mockLogs } from "@/data/mockData";
 import { Info, AlertTriangle, XCircle, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+const mockLogs = [];
 const logConfig = {
     info: { icon: Info, color: "text-sport-athletics" },
     success: { icon: CheckCircle2, color: "text-importance-low" },

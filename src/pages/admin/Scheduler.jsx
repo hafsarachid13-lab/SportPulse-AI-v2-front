@@ -1,6 +1,6 @@
 import { AppLayout } from "@/components/AppLayout";
-import { mockSchedules } from "@/data/mockData";
 import { Clock, Pause } from "lucide-react";
+const mockSchedules = [];
 export default function AdminSchedulerPage() {
     return (<AppLayout>
       <div className="w-full space-y-6">

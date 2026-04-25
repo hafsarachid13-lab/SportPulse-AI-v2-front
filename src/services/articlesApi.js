@@ -1,7 +1,8 @@
 import apiClient from "@/lib/apiClient";
 
-export async function fetchArticles(params = {}) {
-  const { data } = await apiClient.get("/articles", { params });
+export function fetchArticles(params = {}) {
+  const { data } = apiClient.get("/articles", { params });
+  console.log(data);
   return data;
 }
 
@@ -16,6 +17,7 @@ export async function createArticle(payload) {
 }
 
 export async function updateArticle(id, payload) {
+
   const { data } = await apiClient.put(`/articles/${id}`, payload);
   return data;
 }

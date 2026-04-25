@@ -117,4 +117,7 @@
   .shadow-elevated {
     box-shadow: var(--shadow-elevated);
   }
+  .font-arabic {
+    font-family: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', sans-serif;
+  }
 }
