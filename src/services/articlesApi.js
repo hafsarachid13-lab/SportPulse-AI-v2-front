@@ -1,8 +1,7 @@
 import apiClient from "@/lib/apiClient";
 
-export function fetchArticles(params = {}) {
-  const { data } = apiClient.get("/articles", { params });
-  console.log(data);
+export async function fetchArticles(params = {}) {
+  const { data } = await apiClient.get("/articles", { params });
   return data;
 }
 

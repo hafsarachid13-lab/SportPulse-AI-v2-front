@@ -22,13 +22,13 @@ export default function HomePage() {
   const { data: statsData } = useQuery({
     queryKey: ['stats'],
     queryFn: async () => {
-      const { data } = await apiClient.get('/stats');
+      const { data } = await apiClient.get('/stats/');
       return data;
     }
   });
 
   const topArticles = (articlesData || []).filter(a => a.importance === "haute").slice(0, 3);
-  
+
   const dynamicStats = [
     { label: "Articles aujourd'hui", value: statsData?.today_count ?? statsData?.articles_today ?? "...", icon: Newspaper, color: "text-accent" },
     { label: "Sources actives", value: statsData?.active_sources ?? "...", icon: Database, color: "text-sport-football" },

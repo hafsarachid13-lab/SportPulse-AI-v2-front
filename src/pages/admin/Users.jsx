@@ -136,15 +136,17 @@ export default function AdminUsersPage() {
         });
       } else {
         toast({
-          title: "Email non envoyé",
-          description: "Utilisateur ajouté, mais l'email n'a pas été envoyé.",
-          variant: "destructive",
+          title: "Utilisateur créé",
+          description: "Le compte a été créé, mais l'email de bienvenue n'a pas pu être envoyé (vérifiez votre configuration SMTP).",
         });
       }
     } catch (error) {
+      const isConflict = error?.response?.status === 409;
       toast({
-        title: "Échec de création",
-        description: error?.response?.data?.detail || error?.message || "Impossible d'ajouter l'utilisateur.",
+        title: isConflict ? "Utilisateur existant" : "Échec de création",
+        description: isConflict 
+          ? "Cet email ou nom d'utilisateur est déjà utilisé par un autre compte."
+          : (error?.response?.data?.detail || error?.message || "Impossible d'ajouter l'utilisateur."),
         variant: "destructive",
       });
     }
@@ -180,11 +182,10 @@ export default function AdminUsersPage() {
         });
       } else if (result.emailSent === false) {
         toast({
-          title: "Email non envoyé",
+          title: "Import réussi",
           description: result.importedCount
-            ? `${result.importedCount} utilisateur(s) importé(s), mais l'email n'a pas été envoyé.`
-            : "Import terminé, mais l'email n'a pas été envoyé.",
-          variant: "destructive",
+            ? `${result.importedCount} utilisateur(s) importé(s). Note: Les emails n'ont pas pu être envoyés.`
+            : "Import terminé, mais les emails n'ont pas été envoyés.",
         });
       } else {
         toast({
@@ -199,9 +200,12 @@ export default function AdminUsersPage() {
       setOpenImport(false);
       if (fileRef.current) fileRef.current.value = "";
     } catch (error) {
+      const isConflict = error?.response?.status === 409;
       toast({
-        title: "Échec de l'import",
-        description: error?.response?.data?.detail || error?.message || "Fichier invalide ou import impossible.",
+        title: isConflict ? "Conflit d'importation" : "Échec de l'import",
+        description: isConflict
+          ? "Certains utilisateurs existent déjà ou le fichier contient des doublons."
+          : (error?.response?.data?.detail || error?.message || "Fichier invalide ou import impossible."),
         variant: "destructive",
       });
     } finally {
