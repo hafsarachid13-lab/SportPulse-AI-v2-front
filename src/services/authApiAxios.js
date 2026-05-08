@@ -1,22 +1,6 @@
 import apiClient from "@/lib/apiClient";
 
 const TOKEN_KEY = "access_token";
-const DEMO_AUTH_KEY = "demo_auth";
-
-export const DEMO_ACCOUNTS = {
-  admin: {
-    name: "Admin Demo",
-    email: "admin.demo@sporty-feed.local",
-    password: "Admin123!",
-    role: "admin",
-  },
-  journaliste: {
-    name: "Journaliste Demo",
-    email: "journaliste.demo@sporty-feed.local",
-    password: "Journaliste123!",
-    role: "journaliste",
-  },
-};
 
 function resolveAuthStorage(preferLocal = false) {
   if (typeof window === "undefined") return null;
@@ -40,72 +24,9 @@ function clearLocalAuth() {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(TOKEN_KEY);
   window.sessionStorage.removeItem(TOKEN_KEY);
-  window.localStorage.removeItem(DEMO_AUTH_KEY);
-  window.sessionStorage.removeItem(DEMO_AUTH_KEY);
 }
 
-function persistDemoAuth(account, rememberMe) {
-  if (typeof window === "undefined") return;
 
-  const payload = JSON.stringify({
-    user: {
-      id: `demo-${account.role}`,
-      name: account.name,
-      email: account.email,
-      role: account.role,
-    },
-    rememberMe: Boolean(rememberMe),
-  });
-
-  const targetStorage = rememberMe ? window.localStorage : window.sessionStorage;
-  const otherStorage = targetStorage === window.localStorage ? window.sessionStorage : window.localStorage;
-
-  otherStorage.removeItem(DEMO_AUTH_KEY);
-  targetStorage.setItem(DEMO_AUTH_KEY, payload);
-  window.localStorage.removeItem(TOKEN_KEY);
-  window.sessionStorage.removeItem(TOKEN_KEY);
-}
-
-function readStoredDemoAuth() {
-  if (typeof window === "undefined") return null;
-
-  const rawValue = window.localStorage.getItem(DEMO_AUTH_KEY) || window.sessionStorage.getItem(DEMO_AUTH_KEY);
-  if (!rawValue) return null;
-
-  try {
-    return JSON.parse(rawValue);
-  } catch {
-    return null;
-  }
-}
-
-export function getDemoAuth() {
-  return readStoredDemoAuth();
-}
-
-export function isDemoAuthActive() {
-  return Boolean(readStoredDemoAuth());
-}
-
-export async function loginAsDemo(role, rememberMe = false) {
-  const account = DEMO_ACCOUNTS[role];
-
-  if (!account) {
-    throw new Error("Compte demo introuvable.");
-  }
-
-  persistDemoAuth(account, rememberMe);
-
-  return {
-    access_token: `demo-${role}`,
-    user: {
-      id: `demo-${role}`,
-      name: account.name,
-      email: account.email,
-      role: account.role,
-    },
-  };
-}
 
 function parseEmailSentFlag(data) {
   if (typeof data?.email_sent === "boolean") return data.email_sent;
@@ -149,7 +70,7 @@ export async function logout() {
   } finally {
     clearLocalAuth();
     if (typeof window !== "undefined") {
-      window.location.replace("/login");
+      // window.location.replace("/login");
     }
   }
 }

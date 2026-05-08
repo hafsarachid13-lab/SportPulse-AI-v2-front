@@ -8,25 +8,23 @@ function formatRole(role) {
   return role ? role : "Non défini";
 }
 
-function formatLastLogin(rawUser) {
-  const value = rawUser?.last_login ?? rawUser?.lastLogin ?? rawUser?.last_connection ?? rawUser?.lastConnection ?? rawUser?.updated_at ?? rawUser?.updatedAt;
+function formatLastLogin(user) {
+  const value = user?.last_login || user?.raw?.last_login || user?.raw?.updated_at;
 
-  if (!value) {
+  if (!value) return "Première connexion";
+
+  try {
+    const date = new Date(value);
+    return new Intl.DateTimeFormat("fr-FR", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(date).replace(",", " à");
+  } catch (e) {
     return "—";
   }
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return String(value);
-  }
-
-  return new Intl.DateTimeFormat("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(date).replace(",", " —");
 }
 
 export default function ProfilePage() {
@@ -34,7 +32,7 @@ export default function ProfilePage() {
     const displayName = user?.name ?? "Utilisateur";
     const displayEmail = user?.email ?? "—";
     const displayRole = formatRole(user?.role);
-    const displayLastLogin = formatLastLogin(user?.raw);
+    const displayLastLogin = formatLastLogin(user);
 
     return (<AppLayout>
       <div className="w-full space-y-6">

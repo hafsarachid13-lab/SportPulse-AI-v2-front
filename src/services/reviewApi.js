@@ -71,6 +71,14 @@ export async function fetchExportHistory() {
 }
 
 /**
+ * Update an article's summary manually
+ */
+export async function updateArticleSummary(articleId, summary) {
+  const { data } = await apiClient.put(`/articles/${articleId}/summary`, { summary });
+  return data;
+}
+
+/**
  * Download an exported file directly
  */
 export function getDownloadUrl(filename) {

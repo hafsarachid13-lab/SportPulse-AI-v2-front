@@ -22,7 +22,7 @@ export async function fetchDashboardAnalytics(filters = {}) {
   if (filters.date_from) params.date_from = filters.date_from;
   if (filters.date_to) params.date_to = filters.date_to;
 
-  const { data } = await apiClient.get("/dashboard-data", { params });
+  const { data } = await apiClient.get("/dashboard/analytics", { params });
   return data;
 }
 
@@ -50,7 +50,7 @@ export async function fetchFilteredDashboard(filters = {}) {
  * Fetch news articles
  */
 export async function fetchNews() {
-  const { data } = await apiClient.get("/news");
+  const { data } = await apiClient.get("/dashboard/news");
   return data;
 }
 
@@ -58,6 +58,6 @@ export async function fetchNews() {
  * Fetch sources with credibility
  */
 export async function fetchSources() {
-  const { data } = await apiClient.get("/sources");
+  const { data } = await apiClient.get("/dashboard/sources");
   return data;
 }

@@ -62,33 +62,45 @@
   }
 
   .dark {
-    --background: 220 30% 6%;
-    --foreground: 220 15% 92%;
-    --card: 220 30% 10%;
-    --card-foreground: 220 15% 92%;
-    --popover: 220 30% 10%;
-    --popover-foreground: 220 15% 92%;
+    --background: 222 47% 11%;
+    --foreground: 210 40% 96%;
+
+    --card: 222 47% 14%;
+    --card-foreground: 210 40% 96%;
+
+    --popover: 222 47% 14%;
+    --popover-foreground: 210 40% 96%;
+
     --primary: 24 95% 53%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 220 30% 15%;
-    --secondary-foreground: 220 15% 92%;
-    --muted: 220 30% 15%;
-    --muted-foreground: 220 15% 55%;
+
+    --secondary: 217 33% 20%;
+    --secondary-foreground: 210 40% 96%;
+
+    --muted: 217 33% 20%;
+    --muted-foreground: 215 20% 65%;
+
     --accent: 24 95% 53%;
     --accent-foreground: 0 0% 100%;
+
     --destructive: 0 62% 30%;
     --destructive-foreground: 0 0% 98%;
-    --border: 220 30% 18%;
-    --input: 220 30% 18%;
+
+    --border: 217 33% 22%;
+    --input: 217 33% 22%;
     --ring: 24 95% 53%;
-    --sidebar-background: 220 35% 8%;
-    --sidebar-foreground: 220 15% 85%;
+
+    --sidebar-background: 222 47% 8%;
+    --sidebar-foreground: 215 20% 85%;
     --sidebar-primary: 24 95% 53%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 30% 14%;
-    --sidebar-accent-foreground: 220 15% 90%;
-    --sidebar-border: 220 30% 14%;
+    --sidebar-accent: 217 33% 16%;
+    --sidebar-accent-foreground: 215 20% 90%;
+    --sidebar-border: 217 33% 16%;
     --sidebar-ring: 24 95% 53%;
+
+    --shadow-card: 0 1px 3px hsl(222 47% 5% / 0.3), 0 4px 12px hsl(222 47% 5% / 0.2);
+    --shadow-elevated: 0 8px 32px hsl(222 47% 5% / 0.4), 0 2px 8px hsl(24 95% 53% / 0.08);
   }
 }
 
@@ -119,5 +131,21 @@
   }
   .font-arabic {
     font-family: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', sans-serif;
+  }
+
+  /* Smooth scrollbar for dark mode */
+  .dark ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .dark ::-webkit-scrollbar-track {
+    background: hsl(222 47% 11%);
+  }
+  .dark ::-webkit-scrollbar-thumb {
+    background: hsl(217 33% 28%);
+    border-radius: 3px;
+  }
+  .dark ::-webkit-scrollbar-thumb:hover {
+    background: hsl(217 33% 36%);
   }
 }

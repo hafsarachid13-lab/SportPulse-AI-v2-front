@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { Navigate } from "react-router-dom";
 import apiClient from "@/lib/apiClient";
-import { clearLocalAuth, getDemoAuth, getMe, isDemoAuthActive } from "@/services/authApiAxios";
+import { clearLocalAuth, getMe } from "@/services/authApiAxios";
 
 const AuthContext = createContext(null);
 
@@ -40,13 +40,6 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   const refreshUser = async () => {
-    const demoAuth = getDemoAuth();
-    if (demoAuth?.user) {
-      const nextUser = normalizeAuthUser(demoAuth.user);
-      setUser(nextUser);
-      return nextUser;
-    }
-
     const rawUser = await getMe();
     const nextUser = normalizeAuthUser(rawUser);
     setUser(nextUser);
@@ -60,15 +53,6 @@ export function AuthProvider({ children }) {
   };
 
   const logout = async () => {
-    if (isDemoAuthActive()) {
-      clearLocalAuth();
-      setUser(null);
-      if (typeof window !== "undefined") {
-        window.location.replace("/login");
-      }
-      return;
-    }
-
     try {
       await apiClient.post("/auth/logout");
     } catch {
@@ -77,7 +61,7 @@ export function AuthProvider({ children }) {
       clearLocalAuth();
       setUser(null);
       if (typeof window !== "undefined") {
-        window.location.replace("/login");
+        // window.location.replace("/login");
       }
     }
   };
@@ -87,15 +71,6 @@ export function AuthProvider({ children }) {
 
     const bootstrap = async () => {
       if (typeof window === "undefined") {
-        setLoading(false);
-        return;
-      }
-
-      const demoAuth = getDemoAuth();
-      if (demoAuth?.user) {
-        if (!cancelled) {
-          setUser(normalizeAuthUser(demoAuth.user));
-        }
         setLoading(false);
         return;
       }
