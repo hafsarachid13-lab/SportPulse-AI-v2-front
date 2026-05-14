@@ -60,9 +60,6 @@ export const NewsCarousel = ({ articles = [] }) => {
                             <h2 className="text-3xl md:text-5xl font-heading font-black leading-tight mb-5 drop-shadow-2xl uppercase tracking-tighter max-w-4xl">
                                 {articles[index].title}
                             </h2>
-                            <p className="text-base md:text-lg text-white/80 line-clamp-2 max-w-3xl mb-4 font-medium leading-relaxed">
-                                {articles[index].summary}
-                            </p>
                         </motion.div>
                     </div>
                 </motion.div>

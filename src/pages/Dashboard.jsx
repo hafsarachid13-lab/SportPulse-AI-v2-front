@@ -212,7 +212,7 @@ export default function DashboardPage() {
         <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
           <div>
             <h1 className="text-2xl font-heading font-bold text-foreground">Tableau de bord analytique</h1>
-            <p className="text-sm text-muted-foreground mt-1">
+            <p className="text-sm text-muted-foreground mt-1 flex items-center gap-3">
               {processedData?.generatedDate ? `Dernière actualisation le ${new Date(processedData.generatedDate).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })}` : "Chargement des données..."}
             </p>
           </div>

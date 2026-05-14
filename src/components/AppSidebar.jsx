@@ -55,7 +55,7 @@ export function AppSidebar() {
           <Zap className="h-5 w-5" />
         </div>
         {!collapsed && (<div className="leading-tight">
-          <h1 className="text-[18px] font-bold text-white">SportVeille</h1>
+          <h1 className="text-[18px] font-bold text-white">SportPulse AI</h1>
           <p className="text-[12px] text-white/40">{currentRole === "admin" ? "Admin" : "Journaliste"}</p>
         </div>)}
       </div>

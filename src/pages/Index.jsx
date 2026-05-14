@@ -46,9 +46,9 @@ export default function HomePage() {
 
   // Fetch all articles for filtering
   const { data: articlesData, isLoading: articlesLoading } = useQuery({
-    queryKey: ['articles', 'all'],
+    queryKey: ['articles', 'today'],
     queryFn: async () => {
-      const { data } = await apiClient.get('/articles');
+      const { data } = await apiClient.get('/articles?today=true');
       return Array.isArray(data) ? data : (data.articles || data.items || []);
     }
   });
@@ -57,6 +57,14 @@ export default function HomePage() {
     queryKey: ['stats'],
     queryFn: async () => {
       const { data } = await apiClient.get('/stats');
+      return data;
+    }
+  });
+
+  const { data: reviewData, isLoading: reviewLoading } = useQuery({
+    queryKey: ['review-latest-home'],
+    queryFn: async () => {
+      const { data } = await apiClient.get('/review');
       return data;
     }
   });
@@ -173,21 +181,18 @@ export default function HomePage() {
   return (<AppLayout>
     <div className="w-full space-y-10 pb-10">
       {/* Hero Carousel */}
-      {!articlesLoading && !hasSearched && (carouselArticles.length > 0 ? (
-        <NewsCarousel articles={carouselArticles} />
-      ) : (
-        <div className="gradient-hero rounded-2xl p-10 text-primary-foreground min-h-[350px] flex flex-col justify-center animate-in fade-in duration-700">
-          <h1 className="text-4xl md:text-5xl font-heading font-bold mb-4">SportPulse AI</h1>
-          <p className="text-primary-foreground/80 text-xl mb-8 max-w-2xl leading-relaxed">
-            Votre agent IA de veille sportive. Collecte, analyse et synthèse automatisée des actualités sportives mondiales en temps réel.
-          </p>
-          <div className="flex gap-4">
-            <Link to="/revue" className="inline-flex items-center gap-2 gradient-accent px-6 py-3 rounded-xl text-base font-bold text-accent-foreground hover:opacity-90 transition-all shadow-lg shadow-accent/20">
-              Explorer la revue <ArrowRight className="w-5 h-5" />
-            </Link>
+      {!articlesLoading && !hasSearched && (
+        carouselArticles.length > 0 ? (
+          <NewsCarousel articles={carouselArticles} />
+        ) : (
+          <div className="h-[400px] rounded-3xl bg-card border border-dashed border-border flex flex-col items-center justify-center gap-4">
+             <div className="p-4 rounded-full bg-muted">
+               <Newspaper className="w-8 h-8 text-muted-foreground" />
+             </div>
+             <p className="text-sm text-muted-foreground">Aucun article à la une pour le moment.</p>
           </div>
-        </div>
-      ))}
+        )
+      )}
 
       {/* Search Bar Section */}
       <div className="bg-card rounded-2xl border border-border p-6 shadow-card space-y-6 animate-in fade-in slide-in-from-top-4 duration-500">
