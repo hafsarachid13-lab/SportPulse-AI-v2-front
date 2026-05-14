@@ -4,7 +4,8 @@ import apiClient from "@/lib/apiClient";
 import { getImportanceLabel } from "@/lib/utils";
 
 export function ArticleCard({ article, hideTitle = false }) {
-  const [currentLang, setCurrentLang] = useState("fr");
+  const originalLang = article.langue || article.language || "fr";
+  const [currentLang, setCurrentLang] = useState(originalLang);
   const [translations, setTranslations] = useState({ title: null, summary: null });
   const [isTranslating, setIsTranslating] = useState(false);
 
@@ -15,9 +16,9 @@ export function ArticleCard({ article, hideTitle = false }) {
   const score = rawScore <= 1 ? Math.round(rawScore * 100) : Math.round(rawScore);
 
   const handleTranslate = async (langCode) => {
-    if (langCode === "fr") {
+    if (langCode === originalLang) {
       setTranslations({ title: null, summary: null });
-      setCurrentLang("fr");
+      setCurrentLang(originalLang);
       return;
     }
     if (langCode === currentLang) return;
@@ -103,7 +104,7 @@ export function ArticleCard({ article, hideTitle = false }) {
               </a>
 
               <div className="flex items-center bg-black/40 rounded-lg p-1 gap-1 border border-white/5">
-                {["ar", "fr", "en"].map((l) => (
+                {["ar", "fr", "en", "es"].map((l) => (
                   <button
                     key={l}
                     onClick={() => handleTranslate(l)}
