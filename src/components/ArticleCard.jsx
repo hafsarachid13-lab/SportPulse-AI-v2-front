@@ -4,7 +4,8 @@ import apiClient from "@/lib/apiClient";
 import { getImportanceLabel } from "@/lib/utils";
 
 export function ArticleCard({ article, hideTitle = false }) {
-  const [currentLang, setCurrentLang] = useState("fr");
+  const originalLang = article.langue || article.language || "fr";
+  const [currentLang, setCurrentLang] = useState(originalLang);
   const [translations, setTranslations] = useState({ title: null, summary: null });
   const [isTranslating, setIsTranslating] = useState(false);
 
@@ -15,9 +16,9 @@ export function ArticleCard({ article, hideTitle = false }) {
   const score = rawScore <= 1 ? Math.round(rawScore * 100) : Math.round(rawScore);
 
   const handleTranslate = async (langCode) => {
-    if (langCode === "fr") {
+    if (langCode === originalLang) {
       setTranslations({ title: null, summary: null });
-      setCurrentLang("fr");
+      setCurrentLang(originalLang);
       return;
     }
     if (langCode === currentLang) return;
@@ -25,9 +26,9 @@ export function ArticleCard({ article, hideTitle = false }) {
       setIsTranslating(true);
       const resTitle = await apiClient.post("/ai/translate", { text: article.title, target_lang: langCode });
       const resSum = await apiClient.post("/ai/translate", { text: article.summary || article.content, target_lang: langCode });
-      setTranslations({ 
-        title: resTitle.data?.translated_text, 
-        summary: resSum.data?.translated_text 
+      setTranslations({
+        title: resTitle.data?.translated_text,
+        summary: resSum.data?.translated_text
       });
       setCurrentLang(langCode);
     } catch (e) { console.error(e); } finally { setIsTranslating(false); }
@@ -41,9 +42,9 @@ export function ArticleCard({ article, hideTitle = false }) {
     try {
       const d = new Date(dateVal);
       return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
-    } catch { 
+    } catch {
       const now = new Date();
-      return `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`; 
+      return `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
     }
   };
 
@@ -69,11 +70,10 @@ export function ArticleCard({ article, hideTitle = false }) {
             <span className="px-3 py-1 rounded-md text-[11px] font-bold bg-[#064e3b]/30 text-[#10b981] border border-[#10b981]/20">
               {sportName}
             </span>
-            <span className={`px-3 py-1 rounded-md text-[11px] font-bold border ${
-              importanceLabel === 'haute' 
-                ? 'bg-orange-500/10 text-orange-500 border-orange-500/20' 
+            <span className={`px-3 py-1 rounded-md text-[11px] font-bold border ${importanceLabel === 'haute'
+                ? 'bg-orange-500/10 text-orange-500 border-orange-500/20'
                 : 'bg-[#1e293b]/50 text-[#94a3b8] border-[#94a3b8]/10'
-            }`}>
+              }`}>
               {importanceLabel}
             </span>
           </div>
@@ -103,7 +103,7 @@ export function ArticleCard({ article, hideTitle = false }) {
               </a>
 
               <div className="flex items-center bg-black/40 rounded-lg p-1 gap-1 border border-white/5">
-                {["ar", "fr", "en"].map((l) => (
+                {["ar", "fr", "en", "es"].map((l) => (
                   <button
                     key={l}
                     onClick={() => handleTranslate(l)}
@@ -125,4 +125,3 @@ export function ArticleCard({ article, hideTitle = false }) {
     </article>
   );
 }
-

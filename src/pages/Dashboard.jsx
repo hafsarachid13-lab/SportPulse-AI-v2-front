@@ -99,29 +99,25 @@ export default function DashboardPage() {
       count: s.article_count 
     }));
 
-    // Weekly & Daily data processing
-    const weeklyDataBySport = dash.article_volume?.by_week_sport || [];
-    let dailyDataBySport = dash.article_volume?.by_day_sport || [];
-    const uniqueSports = dash.article_volume?.unique_sports || [];
+    // Daily total data from backend by_hour and by_date_sport
+    const rawByHour = dash.article_volume?.by_hour || {};
+    const rawByDateSport = dash.article_volume?.by_date_sport || {};
     
-    // Padding daily data to ensure a "Line" if data is sparse
-    if (dailyDataBySport.length > 0 && dailyDataBySport.length < 5) {
-       const first = dailyDataBySport[0];
-       const last = dailyDataBySport[dailyDataBySport.length - 1];
-       
-       const padStart = { ...first, date: "", sortKey: (first.sortKey || 0) - 86400 };
-       const padEnd = { ...last, date: "", sortKey: (last.sortKey || 0) + 86400 };
-       
-       uniqueSports.forEach(s => { padStart[s] = 0; padEnd[s] = 0; });
-       
-       dailyDataBySport = [padStart, ...dailyDataBySport, padEnd];
-    }
+    // Extract unique sports for the lines
+    const uniqueSportsSet = new Set();
+    Object.values(rawByDateSport).forEach(sportsObj => {
+      Object.keys(sportsObj).forEach(sport => uniqueSportsSet.add(sport));
+    });
+    const uniqueSports = Array.from(uniqueSportsSet);
 
-    // Aggregated weekly data for simple bar chart
-    const weeklyTotalData = weeklyDataBySport.map(w => ({
-      week: w.date,
-      count: Object.entries(w).reduce((acc, [k, v]) => (typeof v === 'number' && k !== 'sortKey' && k !== 'date') ? acc + v : acc, 0)
-    }));
+    const dailyTotalData = Object.entries(rawByHour).map(([date, count]) => {
+      const dataPoint = { date, count }; // Keep count so BarChart won't break
+      const sportCounts = rawByDateSport[date] || {};
+      uniqueSports.forEach(sport => {
+        dataPoint[sport] = sportCounts[sport] || 0;
+      });
+      return dataPoint;
+    });
 
     // Credibility distribution
     const credDist = dash.credibility?.distribution || { high: 0, medium: 0, low: 0 };
@@ -132,34 +128,44 @@ export default function DashboardPage() {
     ].filter(d => d.value > 0);
 
     // Importance categories
-    const impCategories = dash.credibility?.importance_categories || [];
+    const impDist = dash.importance?.distribution || { high: 0, medium: 0, low: 0 };
+    const impCategories = [
+      { name: "Haute", value: impDist.high },
+      { name: "Moyenne", value: impDist.medium },
+      { name: "Basse", value: impDist.low },
+    ];
 
     // Radar metrics
     const impRadar = [
       { metric: "Articles", val: kpis.total_articles || 0 },
       { metric: "Sources", val: kpis.active_sources || 0 },
       { metric: "Sports", val: kpis.categories_count || 0 },
+      { metric: "Crédibilité", val: Math.round((kpis.avg_credibility || 0) * 100) },
+      { metric: "Importance", val: Math.round(kpis.avg_importance || 0) },
     ];
 
     // AI Scores
-    const avgScores = dash.sport_analytics?.avg_scores || [];
+    const avgScores = (dash.sport_analytics?.sports || []).map(s => ({
+      sport: s.sport,
+      average: Math.round(s.avg_importance || 0)
+    }));
     
-    // Trending keywords
-    const trendKw = dash.trending?.trending_keywords || [];
+    // Trending keywords: Fallback to entities if NLP keywords are empty
+    const trendKw = (dash.trending?.trending_keywords?.length > 0) 
+      ? dash.trending.trending_keywords 
+      : (dash.trending?.trending_entities?.map(e => ({ keyword: e.entity, frequency: e.mentions })) || []);
 
     return {
       kpis,
       sportData,
       sourceData,
-      weeklyTotalData,
-      weeklyDataBySport,
-      dailyDataBySport,
-      uniqueSports,
+      dailyTotalData,
       credPie,
       impCategories,
       impRadar,
       avgScores,
       trendKw,
+      uniqueSports,
       filters: dash.filters || { available_sports: [], available_sources: [] },
       recentArticles: dash.recent_articles || [],
       generatedDate: dash.summary?.generated_date
@@ -314,11 +320,11 @@ export default function DashboardPage() {
                 </div>
 
                 <div className="bg-card rounded-xl shadow-card border border-border p-6">
-                  <SectionTitle icon={Calendar}>Articles par semaine (Toutes catégories)</SectionTitle>
+                  <SectionTitle icon={Calendar}>Articles par jour</SectionTitle>
                   <ResponsiveContainer width="100%" height={300}>
-                    <BarChart data={processedData?.weeklyTotalData}>
+                    <BarChart data={processedData?.dailyTotalData}>
                       <CartesianGrid strokeDasharray="3 3" stroke="hsl(217 33% 22%)" />
-                      <XAxis dataKey="week" {...chartAxisProps} angle={-25} textAnchor="end" height={60} />
+                      <XAxis dataKey="date" {...chartAxisProps} angle={-25} textAnchor="end" height={60} />
                       <YAxis {...chartAxisProps} />
                       <Tooltip contentStyle={tooltipStyle} cursor={{fill: 'hsl(217 33% 22% / 0.3)'}} />
                       <Bar dataKey="count" name="Articles" fill="#3b82f6" radius={[6, 6, 0, 0]}>
@@ -337,22 +343,22 @@ export default function DashboardPage() {
               <div className="bg-card rounded-xl shadow-card border border-border p-6">
                 <SectionTitle icon={Activity}>Évolution temporelle des articles</SectionTitle>
                 <ResponsiveContainer width="100%" height={350}>
-                  <LineChart data={processedData?.dailyDataBySport} margin={{ top: 20, right: 30, left: 10, bottom: 10 }}>
+                  <LineChart data={processedData?.dailyTotalData} margin={{ top: 20, right: 30, left: 10, bottom: 10 }}>
                     <CartesianGrid vertical={false} stroke="hsl(217 33% 22%)" strokeDasharray="3 3" />
                     <XAxis dataKey="date" {...chartAxisProps} axisLine={{ stroke: '#000', strokeWidth: 2 }} tickLine={false} />
                     <YAxis {...chartAxisProps} axisLine={{ stroke: '#000', strokeWidth: 2 }} tickLine={false} />
                     <Tooltip contentStyle={tooltipStyle} />
                     <Legend verticalAlign="top" align="right" iconType="circle" wrapperStyle={{ fontSize: 12, paddingBottom: 20 }} />
-                    {processedData?.uniqueSports.map((sport, idx) => (
+                    {processedData?.uniqueSports?.map((sport, index) => (
                       <Line 
-                        key={sport} 
-                        type="linear" 
+                        key={sport}
+                        type="monotone" 
                         dataKey={sport} 
-                        stroke={CHART_COLORS[idx % CHART_COLORS.length]} 
+                        name={sport}
+                        stroke={CHART_COLORS[index % CHART_COLORS.length]} 
                         strokeWidth={2}
-                        dot={{ r: 4, fill: CHART_COLORS[idx % CHART_COLORS.length], strokeWidth: 0 }}
-                        activeDot={{ r: 6 }}
-                        connectNulls
+                        dot={{ r: 3, fill: CHART_COLORS[index % CHART_COLORS.length], strokeWidth: 0 }}
+                        activeDot={{ r: 5 }}
                       />
                     ))}
                   </LineChart>

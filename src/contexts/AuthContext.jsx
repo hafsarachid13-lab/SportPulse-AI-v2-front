@@ -31,6 +31,7 @@ function normalizeAuthUser(rawUser) {
     name: rawUser.name ?? rawUser.full_name ?? rawUser.username ?? rawUser.email ?? "Utilisateur",
     email: rawUser.email ?? rawUser.mail ?? "",
     role: normalizedRole,
+    last_login: rawUser.last_login ?? null,
     raw: rawUser,
   };
 }

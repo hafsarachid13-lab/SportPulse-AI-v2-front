@@ -25,8 +25,9 @@ function normalizeUser(item) {
     name: item.name ?? item.full_name ?? item.username ?? "-",
     email: item.email ?? "-",
     role: item.role ?? "journaliste",
-    active: typeof item.active === "boolean" ? item.active : true,
+    active: typeof item.is_active === "boolean" ? item.is_active : (typeof item.active === "boolean" ? item.active : true),
     lastLogin: item.last_login ?? item.lastLogin ?? "—",
+    createdAt: item.created_at ?? item.createdAt ?? null,
   };
 }
 
@@ -79,7 +80,7 @@ export async function deleteUser(userId) {
 }
 
 export async function setUserActive(userId, active) {
-  const { data } = await apiClient.patch(`/users/${userId}/status`, { active });
+  const { data } = await apiClient.patch(`/users/${userId}/status`, { is_active: active });
   return data;
 }
 

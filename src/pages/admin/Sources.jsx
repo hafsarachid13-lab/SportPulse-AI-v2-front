@@ -140,10 +140,7 @@ export default function AdminSourcesPage() {
             <thead>
               <tr className="border-b border-slate-800 bg-slate-900/50">
                 <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Source</th>
-                <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Type</th>
-                <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Sport</th>
                 <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Statut</th>
-                <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider text-center">Fiabilité</th>
                 <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider text-center">Articles</th>
                 <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider text-right">Dernière collecte</th>
               </tr>
@@ -159,7 +156,6 @@ export default function AdminSourcesPage() {
               ) : sources.length > 0 ? (
                 sources.map(s => {
                   const Icon = typeIcon[s.type?.toLowerCase()] || Globe;
-                  const isReliable = (s.fiability_score * 100) >= 90;
                   
                   return (
                     <tr key={s.id} className="hover:bg-slate-800/30 transition-colors group">
@@ -170,14 +166,6 @@ export default function AdminSourcesPage() {
                           </span>
                           <span className="text-[11px] text-slate-500 truncate max-w-[200px] mt-0.5">{s.url}</span>
                         </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="flex items-center gap-2 text-[11px] font-bold text-slate-400 uppercase">
-                          <Icon className="w-4 h-4 opacity-70" /> {s.type || "SCRAPING"}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="text-xs font-semibold text-slate-400 uppercase">{s.sport || "N/A"}</span>
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
@@ -192,11 +180,6 @@ export default function AdminSourcesPage() {
                             {s.is_active ? 'ACTIF' : 'INACTIF'}
                           </span>
                         </div>
-                      </td>
-                      <td className="px-6 py-4 text-center">
-                        <span className={`text-sm font-bold ${isReliable ? 'text-emerald-500' : 'text-orange-400'}`}>
-                          {(s.fiability_score * 100).toFixed(0)}%
-                        </span>
                       </td>
                       <td className="px-6 py-4 text-center">
                         <span className="text-sm font-bold text-slate-300">{s.articles_count}</span>

@@ -40,7 +40,7 @@ export default function AdminUsersPage() {
     } catch (error) {
       toast({
         title: "Erreur de chargement",
-        description: error?.response?.data?.detail || error?.message || "Impossible de charger les utilisateurs.",
+        description: typeof error?.response?.data?.detail === "string" ? error.response.data.detail : error?.message || "Impossible de charger les utilisateurs.",
         variant: "destructive",
       });
     } finally {
@@ -64,7 +64,7 @@ export default function AdminUsersPage() {
     } catch (error) {
       toast({
         title: "Suppression échouée",
-        description: error?.response?.data?.detail || error?.message || "Impossible de supprimer l'utilisateur.",
+        description: typeof error?.response?.data?.detail === "string" ? error.response.data.detail : error?.message || "Impossible de supprimer l'utilisateur.",
         variant: "destructive",
       });
     } finally {
@@ -85,7 +85,7 @@ export default function AdminUsersPage() {
     } catch (error) {
       toast({
         title: "Mise à jour échouée",
-        description: error?.response?.data?.detail || error?.message || "Impossible de modifier le statut.",
+        description: typeof error?.response?.data?.detail === "string" ? error.response.data.detail : error?.message || "Impossible de modifier le statut.",
         variant: "destructive",
       });
     } finally {
@@ -104,7 +104,7 @@ export default function AdminUsersPage() {
     } catch (error) {
       toast({
         title: "Modification échouée",
-        description: error?.response?.data?.detail || error?.message || "Impossible de changer le mot de passe.",
+        description: typeof error?.response?.data?.detail === "string" ? error.response.data.detail : error?.message || "Impossible de changer le mot de passe.",
         variant: "destructive",
       });
     } finally {
@@ -146,7 +146,7 @@ export default function AdminUsersPage() {
         title: isConflict ? "Utilisateur existant" : "Échec de création",
         description: isConflict 
           ? "Cet email ou nom d'utilisateur est déjà utilisé par un autre compte."
-          : (error?.response?.data?.detail || error?.message || "Impossible d'ajouter l'utilisateur."),
+          : (typeof error?.response?.data?.detail === "string" ? error.response.data.detail : error?.message || "Impossible d'ajouter l'utilisateur."),
         variant: "destructive",
       });
     }
@@ -205,7 +205,7 @@ export default function AdminUsersPage() {
         title: isConflict ? "Conflit d'importation" : "Échec de l'import",
         description: isConflict
           ? "Certains utilisateurs existent déjà ou le fichier contient des doublons."
-          : (error?.response?.data?.detail || error?.message || "Fichier invalide ou import impossible."),
+          : (typeof error?.response?.data?.detail === "string" ? error.response.data.detail : error?.message || "Fichier invalide ou import impossible."),
         variant: "destructive",
       });
     } finally {
@@ -302,7 +302,7 @@ export default function AdminUsersPage() {
                 <th className="text-left px-4 py-3 font-semibold">Email</th>
                 <th className="text-left px-4 py-3 font-semibold">Rôle</th>
                 <th className="text-left px-4 py-3 font-semibold">Statut</th>
-                <th className="text-right px-4 py-3 font-semibold">Dernière connexion</th>
+                <th className="text-right px-4 py-3 font-semibold">Date de création</th>
                   <th className="text-right px-4 py-3 font-semibold">Actions</th>
               </tr>
             </thead>
@@ -327,7 +327,15 @@ export default function AdminUsersPage() {
                       <span className="flex items-center gap-1 text-importance-high"><XCircle className="w-3.5 h-3.5" />Inactif</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-right text-muted-foreground">{u.lastLogin}</td>
+                  <td className="px-4 py-3 text-right text-muted-foreground">
+                    {u.createdAt ? new Date(u.createdAt).toLocaleDateString("fr-FR", {
+                      day: "2-digit",
+                      month: "2-digit",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit"
+                    }) : "—"}
+                  </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-2 flex-wrap">
                       <Button

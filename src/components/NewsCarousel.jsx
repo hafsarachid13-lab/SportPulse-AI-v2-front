@@ -17,7 +17,7 @@ export const NewsCarousel = ({ articles = [] }) => {
     if (!articles.length) return null;
 
     return (
-        <div className="relative w-full max-w-7xl mx-auto overflow-hidden rounded-3xl h-[550px] group shadow-2xl">
+        <div className="relative w-full overflow-hidden rounded-3xl h-[600px] group shadow-2xl">
             <AnimatePresence mode="wait">
                 <motion.div
                     key={articles[index].id}

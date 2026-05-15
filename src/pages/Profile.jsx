@@ -62,12 +62,6 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <div className="bg-card rounded-lg shadow-card border border-border p-6">
-          <h3 className="font-heading font-bold mb-3">Préférences de veille</h3>
-          <div className="flex flex-wrap gap-2">
-            {["Football", "Tennis", "Basketball"].map(s => (<span key={s} className="bg-accent/10 text-accent px-3 py-1.5 rounded-full text-xs font-semibold">{s}</span>))}
-          </div>
-        </div>
       </div>
     </AppLayout>);
 }
